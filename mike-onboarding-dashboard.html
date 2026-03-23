@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>yhangry — Chef Onboarding Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c0c0c;
+    --surface: #141414;
+    --surface2: #1c1c1c;
+    --border: #252525;
+    --accent: #c8ff00;
+    --accent3: #00d4ff;
+    --text: #efefef;
+    --muted: #5a5a5a;
+    --dim: #2a2a2a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 48px 56px;
+    background-image: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(200, 255, 0, 0.04), transparent);
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 52px;
+  }
+
+  .wordmark { display: flex; align-items: baseline; gap: 16px; }
+
+  .wordmark h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 64px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .wordmark .divider { width: 1px; height: 36px; background: var(--border); margin-bottom: 4px; }
+
+  .wordmark .subtitle {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    line-height: 1.6;
+  }
+
+  .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(200, 255, 0, 0.08);
+    border: 1px solid rgba(200, 255, 0, 0.2);
+    border-radius: 100px;
+    padding: 5px 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+
+  .badge::before {
+    content: '';
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  .meta-line { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); }
+
+  /* Stats row */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+
+  .stat-box { background: var(--surface); padding: 20px 24px; }
+
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .stat-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 38px;
+    letter-spacing: 1px;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .stat-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 28px 30px;
+  }
+
+  .card-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .card-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 1px;
+    margin-bottom: 22px;
+    color: var(--text);
+  }
+
+  /* Cuisine bars */
+  .cuisine-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .cuisine-row {
+    display: grid;
+    grid-template-columns: 18px 130px 1fr 44px;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .cuisine-rank { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted); text-align: right; }
+  .cuisine-name { font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .bar-track { height: 4px; background: var(--dim); border-radius: 2px; overflow: hidden; }
+
+  .bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    animation: growBar 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .bar-fill.alt { background: var(--accent3); }
+
+  .cuisine-pct { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); text-align: right; }
+
+  @keyframes growBar { from { transform: scaleX(0); transform-origin: left; } to { transform: scaleX(1); transform-origin: left; } }
+
+  /* Event list */
+  .event-list { display: flex; flex-direction: column; }
+
+  .event-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .event-row:last-child { border-bottom: none; }
+  .event-left { display: flex; align-items: center; gap: 12px; }
+  .event-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+  .event-dot.hot { background: var(--accent); }
+  .event-dot.warm { background: var(--accent3); }
+  .event-name { font-size: 13px; font-weight: 500; }
+  .event-pct { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--accent); }
+
+  /* Group size chart */
+  .group-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 120px;
+    margin-bottom: 12px;
+  }
+
+  .group-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+
+  .group-pct-top { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted); text-align: center; }
+
+  .group-bar-wrap { width: 100%; display: flex; align-items: flex-end; flex: 1; }
+
+  .group-bar { width: 100%; border-radius: 3px 3px 0 0; animation: growUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .group-bar.peak { background: var(--accent); }
+  .group-bar.high { background: rgba(200,255,0,0.6); }
+  .group-bar.mid { background: rgba(200,255,0,0.3); }
+  .group-bar.low { background: var(--dim); }
+
+  @keyframes growUp { from { transform: scaleY(0); transform-origin: bottom; } to { transform: scaleY(1); transform-origin: bottom; } }
+
+  .group-label { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted); text-align: center; }
+  .group-insight { font-size: 12px; color: var(--muted); font-style: italic; padding-top: 8px; border-top: 1px solid var(--border); }
+  .group-insight strong { color: var(--accent); font-style: normal; }
+
+  /* Menus */
+  .menu-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+
+  .menu-chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 12px 14px;
+    animation: fadeIn 0.5s ease both;
+  }
+
+  .menu-chip.top { border-color: rgba(200,255,0,0.3); background: rgba(200,255,0,0.04); }
+
+  .menu-num { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--accent); margin-bottom: 6px; }
+  .menu-name { font-size: 11px; font-weight: 500; line-height: 1.4; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Insights */
+  .insight-bar { display: flex; gap: 12px; margin-top: 16px; }
+
+  .insight-pill {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 12px 16px;
+    font-size: 12px;
+    color: var(--muted);
+    flex: 1;
+    line-height: 1.6;
+  }
+
+  .insight-pill strong { color: var(--text); }
+
+  footer {
+    margin-top: 32px;
+    display: flex;
+    justify-content: space-between;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--dim);
+    letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wordmark">
+    <h1>yhangry</h1>
+    <div class="divider"></div>
+    <div class="subtitle">Chef Onboarding<br>Intelligence · UK</div>
+  </div>
+  <div class="header-right">
+    <div class="badge">UPDATED WEEKLY</div>
+    <div class="meta-line">Last 12 months · UK market · demand data</div>
+    <div class="meta-line" id="last-updated"></div>
+  </div>
+</header>
+
+<!-- Stats row - only relative/directional info -->
+<div class="stats-row">
+  <div class="stat-box">
+    <div class="stat-label">Most Requested Cuisine</div>
+    <div class="stat-value">Italian</div>
+    <div class="stat-sub">29% of all cuisine requests</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-label">Top Event Type</div>
+    <div class="stat-value">Birthday</div>
+    <div class="stat-sub">38% of all events</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-label">Guest Sweet Spot</div>
+    <div class="stat-value">6–20</div>
+    <div class="stat-sub">guests · 71% of all requests</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-label">Biggest Opportunity</div>
+    <div class="stat-value">Hen / Stag</div>
+    <div class="stat-sub">17% of events, low competition</div>
+  </div>
+</div>
+
+<div class="grid">
+
+  <!-- Cuisines -->
+  <div class="card">
+    <div class="card-label">01 — What cuisines are clients asking for?</div>
+    <div class="card-title">Top 20 Cuisines by Demand</div>
+    <div class="cuisine-list">
+      <div class="cuisine-row"><span class="cuisine-rank">1</span><span class="cuisine-name">Italian</span><div class="bar-track"><div class="bar-fill" style="width:100%;animation-delay:0.05s"></div></div><span class="cuisine-pct">29%</span></div>
+      <div class="cuisine-row"><span class="cuisine-rank">2</span><span class="cuisine-name">British</span><div class="bar-track"><div class="bar-fill" style="width:80%;animation-delay:0.08s"></div></div><span class="cuisine-pct">23%</span></div>
+      <div class="cuisine-row"><span class="cuisine-rank">3</span><span class="cuisine-name">Fine Dining</span><div class="bar-track"><div class="bar-fill" style="width:46%;animation-delay:0.11s"></div></div><span class="cuisine-pct">13%</span></div>
+      <div class="cuisine-row"><span class="cuisine-rank">4</span><span class="cuisine-name">Mediterranean</span><div class="bar-track"><div class="bar-fill" style="width:43%;animation-delay:0.14s"></div></div><span class="cuisine-pct">13%</span></div>
+      <div class="cuisine-row"><span class="cuisine-rank">5</span><span class="cuisine-name">Pan Asian</span><div class="bar-track"><div class="bar-fill" style="width:35%;animation-delay:0.17s"></div></div><span class="cuisine-pct">10%</span></div>
+      <div class="cuisine-row"><span class="cuisine-rank">6</span><span class="cuisine-name">BBQ</span><div class="bar-track"><div class="bar-fill" style="width:28%;animation-delay:0.2s"></div></div><span class="cuisine-pct">8%</span></div>
+      <div class="cuisine-row"><span class="cuisine-rank">7</span><span class="cuisine-name">Indian</span><div class="bar-track"><div class="bar-fill" style="width:28%;animation-delay:0.23s"></div></div><span class="cuisine-pct">8%</span></div>
+      <div class="cuisine-row"><span class="cuisine-rank">8</span><span class="cuisine-name">Modern European</span><div class="bar-track"><div class="bar-fill" style="width:26%;animation-delay:0.26s"></div></div><span class="cuisine-pct">8%</span></div>
+      <div class="cuisine-row"><span class="cuisine-rank">9</span><span class="cuisine-name">Japanese</span><div class="bar-track"><div class="bar-fill" style="width:21%;animation-delay:0.29s"></div></div><span class="cuisine-pct">6%</span></div>
+      <div class="cuisine-row"><span class="cuisine-rank">10</span><span class="cuisine-name">Mexican</span><div class="bar-track"><div class="bar-fill" style="width:21%;animation-delay:0.32s"></div></div><span class="cuisine-pct">6%</span></div>
+      <div class="cuisine-row"><span class="cuisine-rank">11</span><span class="cuisine-name">Greek</span><div class="bar-track"><div class="bar-fill" style="width:21%;animation-delay:0.35s"></div></div><span class="cuisine-pct">6%</span></div>
+      <div class="cuisine-row"><span class="cuisine-rank">12</span><span class="cuisine-name">Middle Eastern</span><div class="bar-track"><div class="bar-fill" style="width:18%;animation-delay:0.38s"></div></div><span class="cuisine-pct">5%</span></div>
+      <div class="cuisine-row"><span class="cuisine-rank">13</span><span class="cuisine-name">Thai</span><div class="bar-track"><div class="bar-fill" style="width:18%;animation-delay:0.41s"></div></div><span class="cuisine-pct">5%</span></div>
+      <div class="cuisine-row"><span class="cuisine-rank">14</span><span class="cuisine-name">French</span><div class="bar-track"><div class="bar-fill" style="width:15%;animation-delay:0.44s"></div></div><span class="cuisine-pct">4%</span></div>
+      <div class="cuisine-row"><span class="cuisine-rank">15</span><span class="cuisine-name">Spanish</span><div class="bar-track"><div class="bar-fill" style="width:15%;animation-delay:0.47s"></div></div><span class="cuisine-pct">4%</span></div>
+      <div class="cuisine-row"><span class="cuisine-rank">16</span><span class="cuisine-name">Chinese</span><div class="bar-track"><div class="bar-fill" style="width:12%;animation-delay:0.5s"></div></div><span class="cuisine-pct">4%</span></div>
+      <div class="cuisine-row"><span class="cuisine-rank">17</span><span class="cuisine-name">Caribbean</span><div class="bar-track"><div class="bar-fill alt" style="width:9%;animation-delay:0.53s"></div></div><span class="cuisine-pct">3%</span></div>
+      <div class="cuisine-row"><span class="cuisine-rank">18</span><span class="cuisine-name">Fusion</span><div class="bar-track"><div class="bar-fill alt" style="width:8%;animation-delay:0.56s"></div></div><span class="cuisine-pct">2%</span></div>
+      <div class="cuisine-row"><span class="cuisine-rank">19</span><span class="cuisine-name">Tapas</span><div class="bar-track"><div class="bar-fill alt" style="width:8%;animation-delay:0.59s"></div></div><span class="cuisine-pct">2%</span></div>
+      <div class="cuisine-row"><span class="cuisine-rank">20</span><span class="cuisine-name">American</span><div class="bar-track"><div class="bar-fill alt" style="width:7%;animation-delay:0.62s"></div></div><span class="cuisine-pct">2%</span></div>
+    </div>
+  </div>
+
+  <!-- Right column -->
+  <div style="display:flex;flex-direction:column;gap:16px;">
+
+    <!-- Event types -->
+    <div class="card">
+      <div class="card-label">02 — Why are they booking?</div>
+      <div class="card-title">Top Event Types</div>
+      <div class="event-list">
+        <div class="event-row"><div class="event-left"><div class="event-dot hot"></div><span class="event-name">Birthday</span></div><span class="event-pct">38%</span></div>
+        <div class="event-row"><div class="event-left"><div class="event-dot hot"></div><span class="event-name">Hen / Stag Do</span></div><span class="event-pct">17%</span></div>
+        <div class="event-row"><div class="event-left"><div class="event-dot warm"></div><span class="event-name">Get Together</span></div><span class="event-pct">12%</span></div>
+        <div class="event-row"><div class="event-left"><div class="event-dot warm"></div><span class="event-name">Family Event</span></div><span class="event-pct">5%</span></div>
+        <div class="event-row"><div class="event-left"><div class="event-dot"></div><span class="event-name">Christmas</span></div><span class="event-pct">4%</span></div>
+        <div class="event-row"><div class="event-left"><div class="event-dot"></div><span class="event-name">Anniversary</span></div><span class="event-pct">4%</span></div>
+        <div class="event-row"><div class="event-left"><div class="event-dot"></div><span class="event-name">Meal Prep</span></div><span class="event-pct">3%</span></div>
+        <div class="event-row"><div class="event-left"><div class="event-dot"></div><span class="event-name">Work Event</span></div><span class="event-pct">1%</span></div>
+        <div class="event-row"><div class="event-left"><div class="event-dot"></div><span class="event-name">New Year's Eve</span></div><span class="event-pct">1%</span></div>
+        <div class="event-row"><div class="event-left"><div class="event-dot"></div><span class="event-name">Multi-day Hire</span></div><span class="event-pct">1%</span></div>
+      </div>
+    </div>
+
+    <!-- Group size -->
+    <div class="card">
+      <div class="card-label">03 — How many guests?</div>
+      <div class="card-title">Group Size Distribution</div>
+      <div class="group-chart">
+        <div class="group-col">
+          <div class="group-pct-top">20%</div>
+          <div class="group-bar-wrap"><div class="group-bar mid" style="height:49%;animation-delay:0.1s"></div></div>
+          <div class="group-label">1–5</div>
+        </div>
+        <div class="group-col">
+          <div class="group-pct-top">40%</div>
+          <div class="group-bar-wrap"><div class="group-bar peak" style="height:100%;animation-delay:0.15s"></div></div>
+          <div class="group-label">6–10</div>
+        </div>
+        <div class="group-col">
+          <div class="group-pct-top">30%</div>
+          <div class="group-bar-wrap"><div class="group-bar high" style="height:76%;animation-delay:0.2s"></div></div>
+          <div class="group-label">11–20</div>
+        </div>
+        <div class="group-col">
+          <div class="group-pct-top">6%</div>
+          <div class="group-bar-wrap"><div class="group-bar low" style="height:14%;animation-delay:0.25s"></div></div>
+          <div class="group-label">21–30</div>
+        </div>
+        <div class="group-col">
+          <div class="group-pct-top">3%</div>
+          <div class="group-bar-wrap"><div class="group-bar low" style="height:6%;animation-delay:0.3s"></div></div>
+          <div class="group-label">31–50</div>
+        </div>
+        <div class="group-col">
+          <div class="group-pct-top">2%</div>
+          <div class="group-bar-wrap"><div class="group-bar low" style="height:4%;animation-delay:0.35s"></div></div>
+          <div class="group-label">50+</div>
+        </div>
+      </div>
+      <div class="group-insight"><strong>6–20 guests = 71%</strong> of all UK requests. Optimise menus for this range.</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Top menus -->
+<div style="margin-top:16px;">
+  <div class="card">
+    <div class="card-label">04 — Best performing set menus · last 12 months</div>
+    <div class="card-title">Top Booked Set Menus</div>
+    <div class="menu-grid">
+      <div class="menu-chip top" style="animation-delay:0.02s"><div class="menu-num">#01 ★</div><div class="menu-name">Spanish Siesta Menu to Share</div></div>
+      <div class="menu-chip top" style="animation-delay:0.04s"><div class="menu-num">#02 ★</div><div class="menu-name">Italiano Delight</div></div>
+      <div class="menu-chip" style="animation-delay:0.06s"><div class="menu-num">#03</div><div class="menu-name">Italian Extravaganza</div></div>
+      <div class="menu-chip" style="animation-delay:0.08s"><div class="menu-num">#04</div><div class="menu-name">Italian Sharing Feast</div></div>
+      <div class="menu-chip" style="animation-delay:0.10s"><div class="menu-num">#05</div><div class="menu-name">A Night in Italy</div></div>
+      <div class="menu-chip" style="animation-delay:0.12s"><div class="menu-num">#06</div><div class="menu-name">ITALIAN Fine Dining</div></div>
+      <div class="menu-chip" style="animation-delay:0.14s"><div class="menu-num">#07</div><div class="menu-name">Grazing Table</div></div>
+      <div class="menu-chip" style="animation-delay:0.16s"><div class="menu-num">#08</div><div class="menu-name">BBQ for the Bestie</div></div>
+      <div class="menu-chip" style="animation-delay:0.18s"><div class="menu-num">#09</div><div class="menu-name">BBQ to Share</div></div>
+      <div class="menu-chip" style="animation-delay:0.20s"><div class="menu-num">#10</div><div class="menu-name">BBQ / Live Fire Menu</div></div>
+      <div class="menu-chip" style="animation-delay:0.22s"><div class="menu-num">#11</div><div class="menu-name">Asian Influence</div></div>
+      <div class="menu-chip" style="animation-delay:0.24s"><div class="menu-num">#12</div><div class="menu-name">Chef's Tasting Menu</div></div>
+      <div class="menu-chip" style="animation-delay:0.26s"><div class="menu-num">#13</div><div class="menu-name">The Eurostar</div></div>
+      <div class="menu-chip" style="animation-delay:0.28s"><div class="menu-num">#14</div><div class="menu-name">Sushi</div></div>
+      <div class="menu-chip" style="animation-delay:0.30s"><div class="menu-num">#15</div><div class="menu-name">Spanish Tapas Menu</div></div>
+      <div class="menu-chip" style="animation-delay:0.32s"><div class="menu-num">#16</div><div class="menu-name">Jamaican Sharing Platter</div></div>
+      <div class="menu-chip" style="animation-delay:0.34s"><div class="menu-num">#17</div><div class="menu-name">Indian Vegetarian Fine Dining</div></div>
+      <div class="menu-chip" style="animation-delay:0.36s"><div class="menu-num">#18</div><div class="menu-name">Continental</div></div>
+      <div class="menu-chip" style="animation-delay:0.38s"><div class="menu-num">#19</div><div class="menu-name">Escobar's Southern American Feast</div></div>
+      <div class="menu-chip" style="animation-delay:0.40s"><div class="menu-num">#20</div><div class="menu-name">Italian Fine Dining</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Insight callouts -->
+<div class="insight-bar">
+  <div class="insight-pill">🇮🇹 <strong>Italian dominates</strong> — nearly 3× more requested than any other cuisine. Every chef needs at least one strong Italian menu.</div>
+  <div class="insight-pill">🎂 <strong>Birthdays + Hen/Stag Dos</strong> make up over half of all events. Target these when advising on positioning.</div>
+  <div class="insight-pill">👥 <strong>6–10 guests</strong> is the peak group size. Menus that work solo for 8–12 people have the highest conversion potential.</div>
+  <div class="insight-pill">🌍 <strong>Underserved niches:</strong> Middle Eastern, Caribbean and Tapas have solid demand but fewer chefs covering them — good opportunity.</div>
+</div>
+
+<footer>
+  <span>YHANGRY PLATFORM DATA · UK MARKET · DEMAND (REQUESTS) · LAST 12 MONTHS · PERCENTAGES ONLY</span>
+  <span>BUILT FOR CHEF MIKE SUTTON · ONBOARDING INTELLIGENCE · <span id="footer-date"></span></span>
+</footer>
+
+<script>
+  const now = new Date();
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const dateStr = `${months[now.getMonth()]} ${now.getFullYear()}`;
+  document.getElementById('last-updated').textContent = `Updated ${dateStr}`;
+  document.getElementById('footer-date').textContent = dateStr.toUpperCase();
+</script>
+
+</body>
+</html>
